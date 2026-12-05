@@ -5,6 +5,8 @@
   ],
   "rewrites": [
     { "source": "/es", "destination": "/index.html" },
-    { "source": "/it", "destination": "/index.html" }
+    { "source": "/it", "destination": "/index.html" },
+    { "source": "/fr", "destination": "/index.html" },
+    { "source": "/fa", "destination": "/index.html" }
   ]
 }

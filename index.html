@@ -21,10 +21,12 @@
 <link rel="alternate" hreflang="en" href="https://angelaandmichael.com/">
 <link rel="alternate" hreflang="es" href="https://angelaandmichael.com/es">
 <link rel="alternate" hreflang="it" href="https://angelaandmichael.com/it">
+<link rel="alternate" hreflang="fr" href="https://angelaandmichael.com/fr">
+<link rel="alternate" hreflang="fa" href="https://angelaandmichael.com/fa">
 <link rel="alternate" hreflang="x-default" href="https://angelaandmichael.com/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Raleway:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Raleway:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Vazirmatn:wght@300;400;500&display=swap">
 <style>
 /* Layout: a wisteria arbor hangs over a beige page; hero pairs the names with an arched portrait, then the day reads as a two-stop timeline. */
 :root {
@@ -44,8 +46,8 @@
 
   --font-names: "Alex Brush", "Snell Roundhand", "Apple Chancery", cursive;
   --font-script: "Alex Brush", "Snell Roundhand", "Apple Chancery", cursive;
-  --font-display: "Raleway", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Raleway", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Raleway", "Vazirmatn", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Raleway", "Vazirmatn", "Avenir Next", "Segoe UI", system-ui, sans-serif;
 
   --step--1: clamp(.8rem, .78rem + .1vw, .86rem);
   --step-0: clamp(1rem, .96rem + .2vw, 1.1rem);
@@ -136,6 +138,7 @@ h2, h3 { font-family: var(--font-display); font-weight: 300; text-wrap: balance;
 
 /* ---------- Language switch ---------- */
 .lang {
+  direction: ltr; /* same button order in every language */
   position: absolute;
   z-index: 5;
   top: calc(env(safe-area-inset-top, 0px) + 12px);
@@ -269,7 +272,8 @@ h2, h3 { font-family: var(--font-display); font-weight: 300; text-wrap: balance;
   position: relative;
   z-index: 1;
   width: 112%;
-  margin: -10.5% 0 0 -6%;
+  margin-top: -10.5%;
+  margin-inline-start: -6%;
   pointer-events: none;
 }
 
@@ -363,7 +367,7 @@ h2, h3 { font-family: var(--font-display); font-weight: 300; text-wrap: balance;
   position: absolute;
   top: 10px;
   bottom: 10px;
-  left: calc(var(--time-col) + var(--gap-col) / 2);
+  inset-inline-start: calc(var(--time-col) + var(--gap-col) / 2);
   width: 1px;
   background: linear-gradient(var(--leaf), var(--lilac));
 }
@@ -377,7 +381,7 @@ h2, h3 { font-family: var(--font-display); font-weight: 300; text-wrap: balance;
 .event::before {
   content: "";
   position: absolute;
-  left: calc(var(--time-col) + var(--gap-col) / 2 - 7px);
+  inset-inline-start: calc(var(--time-col) + var(--gap-col) / 2 - 7px);
   top: 18px;
   width: 13px;
   height: 13px;
@@ -385,7 +389,7 @@ h2, h3 { font-family: var(--font-display); font-weight: 300; text-wrap: balance;
   background: var(--paper);
   border: 2px solid var(--wisteria);
 }
-.event .time { text-align: right; }
+.event .time { text-align: end; }
 .event .time b {
   display: block;
   font-family: var(--font-display);
@@ -505,6 +509,22 @@ footer .signoff {
 .celebrate:hover { color: var(--sage); }
 .celebrate:active { transform: scale(.96); }
 
+/* ---------- Farsi (right to left) ----------
+   Persian script has no capitals and its letters join, so spaced-out caps become plain text,
+   and the Latin script font gives way to Vazirmatn at sizes that suit it. */
+html[lang="fa"] { --font-script: "Vazirmatn", system-ui, sans-serif; }
+html[lang="fa"] body { line-height: 1.9; }
+html[lang="fa"] :is(.save, .eyebrow, .date-block .side, .cal .label, .pill, .text-link, .event .time small, .signoff) { letter-spacing: 0; }
+html[lang="fa"] .save { padding-left: 0; } /* its padding only balanced the letter-spacing */
+html[lang="fa"] .section-head .eyebrow { letter-spacing: 0; }
+html[lang="fa"] .section-head h2 { font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.6rem); font-weight: 300; line-height: 1.5; }
+/* Venue names and street addresses stay in English; keep their word order left to right on the right-aligned column. */
+html[dir="rtl"] .event :is(.venue, address) { direction: ltr; text-align: right; }
+html[lang="fa"] .event .time small { font-size: var(--step-0); }
+html[lang="fa"] .event h3 { font-size: var(--step-2); font-weight: 400; line-height: 1.4; }
+html[lang="fa"] .closing .script { font-size: var(--step-2); font-weight: 300; line-height: 1.5; }
+html[lang="fa"] .celebrate { font-size: var(--step-1); font-weight: 500; }
+
 /* ---------- Narrow screens ---------- */
 @media (max-width: 820px) {
   .hero-grid { grid-template-columns: minmax(0, 1fr); }
@@ -518,10 +538,10 @@ footer .signoff {
 }
 @media (max-width: 620px) {
   .timeline { --time-col: 0px; --gap-col: 36px; }
-  .timeline::before { left: 10px; }
-  .event { grid-template-columns: minmax(0, 1fr); padding-left: 36px; }
-  .event::before { left: 4px; top: 10px; }
-  .event .time { text-align: left; display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .timeline::before { inset-inline-start: 10px; }
+  .event { grid-template-columns: minmax(0, 1fr); padding-inline-start: 36px; }
+  .event::before { inset-inline-start: 4px; top: 10px; }
+  .event .time { text-align: start; display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
 }
 </style>
 </head>
@@ -531,6 +551,8 @@ footer .signoff {
   <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
   <button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="false">ES</button>
   <button type="button" data-lang="it" lang="it" aria-label="Italiano" aria-pressed="false">IT</button>
+  <button type="button" data-lang="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button>
+  <button type="button" data-lang="fa" lang="fa" aria-label="فارسی" aria-pressed="false">FA</button>
 </nav>
 <header class="arbor" aria-hidden="true">
   <img class="art-light" src="images/wisteria-canopy.webp" alt="" width="2172" height="724" loading="lazy">
@@ -550,7 +572,7 @@ footer .signoff {
         <p class="full-names rise d3">Angela Zavaleta Bernuy &amp; Michael Liut</p>
         <div class="date-block rise d3" role="group" aria-label="Friday, June 11, 2027" data-i18n-aria="dateAria">
           <span class="side" data-i18n="dow">Friday</span>
-          <span class="day">11</span>
+          <span class="day" data-i18n="day">11</span>
           <span class="side" data-i18n="monthYear">June<br>2027</span>
         </div>
         <p class="place rise d4" data-i18n="place">Ontario, Canada</p>
@@ -648,7 +670,7 @@ footer .signoff {
       </div>
       <p class="script" data-i18n="formal">Formal invitation to follow</p>
       <p class="note" data-i18n="note">Your invitation, with RSVP, will arrive in the months ahead. It will include all relevant details. We look forward to celebrating with you!</p>
-      <p class="monogram"><span class="mono-logo" role="img" aria-label="A and M" data-i18n-aria="monoAria"><img class="art-light" src="images/am-monogram.webp" alt="" width="520" height="392" loading="lazy"><img class="art-dark" src="images/am-monogram-dark.webp" alt="" width="520" height="392" loading="lazy"></span><span class="date">06 &middot; 11 &middot; 27</span></p>
+      <p class="monogram"><span class="mono-logo" role="img" aria-label="A and M" data-i18n-aria="monoAria"><img class="art-light" src="images/am-monogram.webp" alt="" width="520" height="392" loading="lazy"><img class="art-dark" src="images/am-monogram-dark.webp" alt="" width="520" height="392" loading="lazy"></span><span class="date" dir="ltr">06 &middot; 11 &middot; 27</span></p>
       <div class="sep" aria-hidden="true">
         <img class="art-light" src="images/wisteria-sprig.webp" alt="" width="640" height="226" loading="lazy">
         <img class="art-dark" src="images/wisteria-sprig-dark.webp" alt="" width="640" height="226" loading="lazy">
@@ -668,8 +690,8 @@ footer .signoff {
 <script>
 (function () {
   // ---------- Languages ----------
-  // English is written in the page itself and read from it; Spanish and Italian live here.
-  // The link decides the language: angelaandmichael.com is English, /es is Spanish, /it is Italian
+  // English is written in the page itself and read from it; Spanish, Italian, French and Farsi live here.
+  // The link decides the language: angelaandmichael.com is English, /es Spanish, /it Italian, /fr French, /fa Farsi
   // (?lang=es and #es also work, e.g. in previews). The toggle updates the address so a copied link keeps the language.
   var T = {
     es: {
@@ -737,6 +759,76 @@ footer .signoff {
       monoAria: 'A e M',
       celebrate: 'Festeggiate con noi!',
       signoff: 'Con affetto, Angela e Michael'
+    },
+    // French follows Canadian usage: "13 h", and a thin space before ! ( ).
+    fr: {
+      langAria: 'Langue',
+      save: 'Réservez la date',
+      namesAria: 'Angela et Michael',
+      dateAria: 'Vendredi 11 juin 2027',
+      dow: 'Vendredi',
+      monthYear: 'Juin<br>2027',
+      place: 'Ontario, Canada',
+      alt52: 'Michael tient Angela par la main en descendant un escalier en ville, parmi les arbres d’automne',
+      bandAria: 'Compte à rebours et calendrier',
+      addCal: 'Ajouter au calendrier',
+      ocal: 'Outlook (personnel)',
+      o365cal: 'Outlook (professionnel)',
+      alt84: 'Michael fait tournoyer Angela sur les rochers au bord du lac',
+      theDay: 'Le grand jour',
+      dateHeading: 'Vendredi <em>11 juin</em> 2027',
+      time1: '<b>13&nbsp;h</b><small></small>',
+      time2: '<b>17&nbsp;h</b><small></small>',
+      ceremony: 'Cérémonie',
+      reception: 'Réception',
+      directions: 'Itinéraire',
+      stream: '<strong>La cérémonie sera diffusée en direct</strong> pour celles et ceux qui ne pourront pas être avec nous en personne. Les détails seront communiqués avec l’invitation officielle.',
+      galleryAria: 'Photos d’Angela et Michael',
+      alt144: 'Angela et Michael souriant ensemble sur une plage de sable au bord du lac',
+      alt100: 'Angela et Michael marchant main dans la main dans une rue bordée d’arbres',
+      alt47: 'Angela et Michael riant en passant devant un bâtiment en pierre',
+      alt63: 'Angela et Michael descendant main dans la main un large escalier en pierre',
+      formal: 'Invitation officielle à suivre',
+      note: 'Votre invitation, avec RSVP, vous parviendra dans les mois à venir. Elle comprendra tous les détails. Nous avons hâte de célébrer avec vous !',
+      monoAria: 'A et M',
+      celebrate: 'Célébrez avec nous !',
+      signoff: 'Avec amour, Angela et Michael'
+    },
+    // Farsi reads right to left (the page flips when it's chosen) and uses Persian digits.
+    // ‌ is the zero-width non-joiner Persian spelling needs (e.g. به‌صورت, عکس‌ها).
+    fa: {
+      langAria: 'زبان',
+      save: 'تاریخ را به خاطر بسپارید',
+      namesAria: 'آنجلا و مایکل',
+      dateAria: 'جمعه، ۱۱ ژوئن ۲۰۲۷',
+      dow: 'جمعه',
+      day: '۱۱',
+      monthYear: 'ژوئن<br>۲۰۲۷',
+      place: 'انتاریو، کانادا',
+      alt52: 'مایکل دست آنجلا را گرفته و از پله‌های شهری، میان درختان پاییزی، پایین می‌آیند',
+      bandAria: 'شمارش معکوس و تقویم',
+      addCal: 'افزودن به تقویم',
+      ocal: 'Outlook (شخصی)',
+      o365cal: 'Outlook (کاری)',
+      alt84: 'مایکل آنجلا را روی صخره‌های کنار دریاچه می‌چرخاند',
+      theDay: 'روز جشن',
+      dateHeading: 'جمعه، <em>۱۱ ژوئن</em> ۲۰۲۷',
+      time1: '<b>۱:۰۰</b><small>بعدازظهر</small>',
+      time2: '<b>۵:۰۰</b><small>عصر</small>',
+      ceremony: 'مراسم ازدواج',
+      reception: 'جشن',
+      directions: 'مسیریابی',
+      stream: '<strong>مراسم ازدواج به‌صورت زنده پخش خواهد شد</strong> تا عزیزانی که نمی‌توانند حضوری در کنار ما باشند هم آن را ببینند. جزئیات همراه با دعوت‌نامهٔ رسمی اعلام خواهد شد.',
+      galleryAria: 'عکس‌های آنجلا و مایکل',
+      alt144: 'آنجلا و مایکل با لبخند در کنار هم روی ساحل شنی دریاچه',
+      alt100: 'آنجلا و مایکل دست در دست در خیابانی پردرخت در شهر قدم می‌زنند',
+      alt47: 'آنجلا و مایکل خندان از کنار ساختمانی سنگی می‌گذرند',
+      alt63: 'آنجلا و مایکل دست در دست از پله‌های پهن سنگی پایین می‌آیند',
+      formal: 'دعوت‌نامهٔ رسمی به‌زودی ارسال می‌شود',
+      note: 'دعوت‌نامهٔ شما، همراه با فرم تأیید حضور، در ماه‌های آینده به دستتان می‌رسد و همهٔ جزئیات را در بر دارد. مشتاقانه منتظریم این روز را با شما جشن بگیریم!',
+      monoAria: 'A و M',
+      celebrate: 'با ما جشن بگیرید!',
+      signoff: 'با عشق، آنجلا و مایکل'
     }
   };
   // Words built in script: the countdown and the calendar event.
@@ -755,7 +847,17 @@ footer .signoff {
           married: ['Sposati', 'l’11 giugno 2027'], calTitle: 'Matrimonio di Angela e Michael',
           calDetails: 'Cerimonia alle 13:00, St. Mary Immaculate Roman Catholic Church, 10295 Yonge St, Richmond Hill, ON L4C 3B9.\n' +
             'Ricevimento alle 17:00, The Terrace Event Venue, 1680 Creditstone Rd, Concord, ON L4K 5T4.\n' +
-            'La cerimonia sarà trasmessa in diretta streaming. Seguirà l’invito ufficiale con RSVP.' }
+            'La cerimonia sarà trasmessa in diretta streaming. Seguirà l’invito ufficiale con RSVP.' },
+    fr: { locale: 'fr-CA', many: 'jours avant notre « oui »', one: 'jour avant notre « oui »', today: ['Aujourd’hui', 'c’est le grand jour !'],
+          married: ['Mariés', 'le 11 juin 2027'], calTitle: 'Mariage d’Angela et Michael',
+          calDetails: 'Cérémonie à 13 h, St. Mary Immaculate Roman Catholic Church, 10295 Yonge St, Richmond Hill, ON L4C 3B9.\n' +
+            'Réception à 17 h, The Terrace Event Venue, 1680 Creditstone Rd, Concord, ON L4K 5T4.\n' +
+            'La cérémonie sera diffusée en direct. Invitation officielle avec RSVP à suivre.' },
+    fa: { locale: 'fa', many: 'روز تا «بله» گفتن ما', one: 'روز تا «بله» گفتن ما', today: ['امروز', 'روز بزرگ ماست!'],
+          married: ['ازدواج کردیم', '۱۱ ژوئن ۲۰۲۷'], calTitle: 'عروسی آنجلا و مایکل',
+          calDetails: 'مراسم ازدواج: ساعت ۱ بعدازظهر، St. Mary Immaculate Roman Catholic Church, 10295 Yonge St, Richmond Hill, ON L4C 3B9\n' +
+            'جشن: ساعت ۵ عصر، The Terrace Event Venue, 1680 Creditstone Rd, Concord, ON L4K 5T4\n' +
+            'مراسم ازدواج به‌صورت زنده پخش خواهد شد. دعوت‌نامهٔ رسمی همراه با فرم تأیید حضور به‌زودی ارسال می‌شود.' }
   };
   // Capture the English from the page so switching back restores it exactly.
   T.en = {};
@@ -773,7 +875,7 @@ footer .signoff {
     var w = W[lang], diff = target - Date.now();
     var days = Math.ceil(diff / 86400000);
     if (days > 1) { daysEl.textContent = days.toLocaleString(w.locale); labelEl.textContent = w.many; }
-    else if (days === 1) { daysEl.textContent = '1'; labelEl.textContent = w.one; }
+    else if (days === 1) { daysEl.textContent = (1).toLocaleString(w.locale); labelEl.textContent = w.one; }
     else if (diff > -86400000) { daysEl.textContent = w.today[0]; labelEl.textContent = w.today[1]; }
     else { daysEl.textContent = w.married[0]; labelEl.textContent = w.married[1]; }
   }
@@ -798,15 +900,18 @@ footer .signoff {
   function setLang(next) {
     lang = T[next] ? next : 'en';
     var t = T[lang];
+    // Anything a language doesn't override (e.g. the date's "11") keeps the English.
+    function say(key) { return t[key] != null ? t[key] : T.en[key]; }
     document.documentElement.lang = lang;
-    document.querySelectorAll('[data-i18n]').forEach(function (el) { el.innerHTML = t[el.dataset.i18n]; });
-    document.querySelectorAll('[data-i18n-alt]').forEach(function (el) { el.alt = t[el.dataset.i18nAlt]; });
-    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t[el.dataset.i18nAria]); });
+    document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-i18n]').forEach(function (el) { el.innerHTML = say(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-alt]').forEach(function (el) { el.alt = say(el.dataset.i18nAlt); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', say(el.dataset.i18nAria)); });
     document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
     tick();
     calendarLinks();
   }
-  // On the real site the language is a path (/es, /it); anywhere else (local copy, preview) it's a #hash.
+  // On the real site the language is a path (/es, /it, /fr, /fa); anywhere else (local copy, preview) it's a #hash.
   var onSite = /(^|\.)angelaandmichael\.com$/.test(location.hostname);
   function showInAddress(l) {
     try {
