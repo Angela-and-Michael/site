@@ -594,7 +594,7 @@ html[lang="fa"] .celebrate { font-size: var(--step-1); font-weight: 500; }
       <p class="count"><strong id="days">&mdash;</strong><span id="days-label">days until we say I do</span></p>
       <div class="cal">
         <span class="label" data-i18n="addCal">Add to calendar</span>
-        <a class="pill" id="acal" target="_blank" rel="noopener" href="save-the-date.ics" type="text/calendar">Apple</a>
+        <a class="pill" id="acal" target="_blank" rel="noopener" href="calendar/save-the-date-en.ics" type="text/calendar">Apple</a>
         <a class="pill" id="gcal" target="_blank" rel="noopener" href="#">Google</a>
         <a class="pill" id="ocal" target="_blank" rel="noopener" href="#" data-i18n="ocal">Outlook (personal)</a>
         <a class="pill" id="o365cal" target="_blank" rel="noopener" href="#" data-i18n="o365cal">Outlook (work)</a>
@@ -895,6 +895,8 @@ html[lang="fa"] .celebrate { font-size: var(--step-1); font-weight: 500; }
       '&body=' + enc(details) + '&location=' + enc(where);
     document.getElementById('ocal').href = 'https://outlook.live.com' + outlookEvent;
     document.getElementById('o365cal').href = 'https://outlook.office.com' + outlookEvent;
+    // Apple Calendar opens a calendar file; calendar/ has one per language with the same title and notes as above.
+    document.getElementById('acal').href = 'calendar/save-the-date-' + lang + '.ics';
   }
 
   function setLang(next) {

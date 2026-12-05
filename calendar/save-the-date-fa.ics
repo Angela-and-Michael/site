@@ -1,0 +1,40 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Angela & Michael//Save the Date//FA
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:America/Toronto
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0400
+TZNAME:EDT
+DTSTART:19700308T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0400
+TZOFFSETTO:-0500
+TZNAME:EST
+DTSTART:19701101T020000
+RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:angela-michael-wedding-20270611@save-the-date
+DTSTAMP:20261205T120000Z
+DTSTART;TZID=America/Toronto:20270611T130000
+DTEND;TZID=America/Toronto:20270612T010000
+X-APPLE-TRAVEL-DURATION;VALUE=DURATION:PT1H
+SUMMARY;LANGUAGE=fa:عروسی آنجلا و مایکل
+LOCATION:St. Mary Immaculate Roman Catholic Church\, 10295 Yonge St\, Richm
+ ond Hill\, ON L4C 3B9
+DESCRIPTION;LANGUAGE=fa:مراسم ازدواج: ساعت ۱ بعدازظه
+ ر، St. Mary Immaculate Roman Catholic Church\, 10295 Yonge St\, Richmond
+  Hill\, ON L4C 3B9\nجشن: ساعت ۵ عصر، The Terrace Event Venue\,
+  1680 Creditstone Rd\, Concord\, ON L4K 5T4\nمراسم ازدواج به
+ ‌صورت زنده پخش خواهد شد. دعوت‌نامهٔ رسم
+ ی همراه با فرم تأیید حضور به‌زودی ارسال 
+ می‌شود.
+END:VEVENT
+END:VCALENDAR

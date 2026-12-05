@@ -1,7 +1,8 @@
 {
   "trailingSlash": false,
   "redirects": [
-    { "source": "/en", "destination": "/", "permanent": false }
+    { "source": "/en", "destination": "/", "permanent": false },
+    { "source": "/save-the-date.ics", "destination": "/calendar/save-the-date-en.ics", "permanent": true }
   ],
   "rewrites": [
     { "source": "/es", "destination": "/index.html" },

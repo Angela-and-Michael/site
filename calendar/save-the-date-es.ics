@@ -1,6 +1,6 @@
 BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//Angela & Michael//Save the Date//EN
+PRODID:-//Angela & Michael//Save the Date//ES
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VTIMEZONE
@@ -22,16 +22,17 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:angela-michael-wedding-20270611@save-the-date
-DTSTAMP:20261018T120000Z
+DTSTAMP:20261205T120000Z
 DTSTART;TZID=America/Toronto:20270611T130000
 DTEND;TZID=America/Toronto:20270612T010000
 X-APPLE-TRAVEL-DURATION;VALUE=DURATION:PT1H
-SUMMARY:Angela & Michael's Wedding
+SUMMARY;LANGUAGE=es:Boda de Angela y Michael
 LOCATION:St. Mary Immaculate Roman Catholic Church\, 10295 Yonge St\, Richm
  ond Hill\, ON L4C 3B9
-DESCRIPTION:Ceremony at 1:00 PM\, St. Mary Immaculate Roman Catholic Church
- \, 10295 Yonge St\, Richmond Hill\, ON L4C 3B9.\nReception at 5:00 PM\, Th
- e Terrace Event Venue\, 1680 Creditstone Rd\, Concord\, ON L4K 5T4.\nThe c
- eremony will be live streamed. Formal invitation with RSVP to follow.
+DESCRIPTION;LANGUAGE=es:Ceremonia a las 13:00\, St. Mary Immaculate Roman C
+ atholic Church\, 10295 Yonge St\, Richmond Hill\, ON L4C 3B9.\nRecepción 
+ a las 17:00\, The Terrace Event Venue\, 1680 Creditstone Rd\, Concord\, ON
+  L4K 5T4.\nLa ceremonia se transmitirá en vivo. La invitación formal\, c
+ on confirmación de asistencia\, llegará pronto.
 END:VEVENT
 END:VCALENDAR
