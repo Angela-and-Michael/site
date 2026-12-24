@@ -16,7 +16,9 @@ Already-sent guests are recorded in sent-log.csv and skipped on later runs, so a
 import argparse
 import csv
 import getpass
+import hashlib
 import html
+import imaplib
 import os
 import re
 import smtplib
@@ -25,7 +27,7 @@ import sys
 import time
 from datetime import datetime
 from email.message import EmailMessage
-from email.utils import formataddr, formatdate, make_msgid
+from email.utils import format_datetime, formataddr, formatdate, make_msgid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Sending servers (both use STARTTLS on port 587) and what to check when sign-in is refused.
@@ -45,6 +47,7 @@ Gmail didn't accept the sign-in for %(login)s, so nothing was sent. Check:
     },
     'icloud': {
         'name': 'iCloud', 'host': 'smtp.mail.me.com', 'port': 587,
+        'imap': 'imap.mail.me.com',   # iCloud doesn't keep copies of what we send, so we save them (Gmail does)
         'password': 'iCloud app-specific password',
         'help': '''
 iCloud didn't accept the sign-in for %(login)s, so nothing was sent. Check:
@@ -320,6 +323,120 @@ def build_message(guest, templates, sender, reply_to=None):
     return msg
 
 
+class SentFolder:
+    """Saves copies of sent emails in the account's Sent folder, so they show up in Mail on every device."""
+
+    def __init__(self, host, login, password):
+        self.host, self.login, self.password = host, login, password
+        self.connect()
+
+    def connect(self):
+        self.imap = imaplib.IMAP4_SSL(self.host, 993, ssl_context=secure_context(), timeout=60)
+        try:
+            self.imap.login(self.login, self.password)
+        except imaplib.IMAP4.error:   # iCloud sometimes wants only the part before the @
+            self.imap.login(self.login.split('@')[0], self.password)
+        self.folder = '"Sent Messages"'
+        for line in self.imap.list()[1]:
+            m = re.match(rb'\((.*?)\) (?:"[^"]*"|NIL) (.+)$', line if isinstance(line, bytes) else b'')
+            if m and b'\\sent' in m.group(1).lower().split():
+                name = m.group(2).decode('ascii').strip()
+                self.folder = name if name.startswith('"') else '"%s"' % name
+        if self.imap.select(self.folder, readonly=True)[0] != 'OK':
+            raise imaplib.IMAP4.error('no Sent folder found')
+
+    def save(self, msg, when):
+        copy = msg.as_bytes(policy=msg.policy.clone(linesep='\r\n'))
+        date = imaplib.Time2Internaldate(when.timestamp())
+        if self.imap.append(self.folder, '(\\Seen)', date, copy)[0] != 'OK':
+            raise imaplib.IMAP4.error('the copy was not accepted')
+
+    def has(self, message_id):
+        status, data = self.imap.search(None, 'HEADER', 'Message-ID', '"%s"' % message_id)
+        if status != 'OK':
+            raise imaplib.IMAP4.error('could not search the Sent folder')
+        return bool(data and data[0])
+
+    def close(self):
+        try:
+            self.imap.logout()
+        except (imaplib.IMAP4.error, OSError):
+            pass
+
+
+def save_copy(sent_folder, msg):
+    """Saves one copy, reconnecting once if needed. Never stops the sending: the email itself has already gone."""
+    for attempt in (1, 2):
+        try:
+            sent_folder.save(msg, datetime.now())
+            return
+        except (imaplib.IMAP4.error, OSError) as e:
+            problem = e
+            if attempt == 1:
+                try:
+                    sent_folder.connect()
+                except (imaplib.IMAP4.error, OSError) as e2:
+                    problem = e2
+                    break
+    print('    ! the email was sent, but no copy was saved in the Sent folder (%s)' % problem, flush=True)
+
+
+def copy_past_emails(args, templates):
+    """Rebuilds emails from the log and saves them in the Sent folder. Emails nobody; safe to run again."""
+    provider = PROVIDERS[args.provider]
+    if 'imap' not in provider:
+        sys.exit('%s already keeps copies of what it sends. For iCloud, add --provider icloud.' % provider['name'])
+    if not args.sender:
+        sys.exit('Add --from you@icloud.com (the address the emails were sent from).')
+    try:
+        since = datetime.fromisoformat(args.since) if args.since else datetime.min
+        until = datetime.fromisoformat(args.until) if args.until else datetime.max
+    except ValueError:
+        sys.exit('--since and --until should look like "2026-12-23 22:00".')
+    if not os.path.exists(LOG_PATH):
+        sys.exit('There is no sent-log.csv here, so there is nothing to copy.')
+    emails = {}   # a couple's two log lines share names, language and time: that was one email
+    with open(LOG_PATH, encoding='utf-8', newline='') as f:
+        for row in csv.DictReader(f):
+            if since <= datetime.fromisoformat(row['sent_at']) < until:
+                emails.setdefault((row['sent_at'], row['language'].lower(), row['names']), []).append(row['email'])
+    if not emails:
+        print('No emails in the log for that time.')
+        return
+    print('%d past email(s) to copy into the Sent folder of %s, from %s to %s. Nobody will be emailed.' % (
+        len(emails), args.sender, min(emails)[0].replace('T', ' '), max(emails)[0].replace('T', ' ')))
+    if input('Type "copy" to confirm: ').strip().lower() != 'copy':
+        print('Cancelled; nothing was copied.')
+        return
+    login = args.login or args.sender
+    password = ask_password(provider['password'])
+    copied = present = 0
+    folder = None
+    try:
+        folder = SentFolder(provider['imap'], login, password)
+        for n, ((sent_at, lang, names), addresses) in enumerate(sorted(emails.items()), start=1):
+            when = datetime.fromisoformat(sent_at).astimezone()
+            guest = {'names': [names] if names else [], 'to': [('', a) for a in addresses], 'lang': lang}
+            msg = build_message(guest, templates, args.sender, args.reply_to)
+            key = '|'.join([sent_at, lang, names] + addresses)
+            message_id = '<copy-%s@%s>' % (hashlib.sha256(key.encode()).hexdigest()[:32], args.sender.split('@')[1])
+            msg.replace_header('Date', format_datetime(when))
+            msg.replace_header('Message-ID', message_id)
+            if folder.has(message_id):
+                present += 1
+                continue
+            folder.save(msg, when)
+            copied += 1
+            print('  ✓ %d/%d  %s  %s' % (n, len(emails), names or '(no name)', ', '.join(addresses)), flush=True)
+    except (imaplib.IMAP4.error, OSError) as e:
+        print('  x Stopped: %s. Run the same command again to carry on.' % e)
+    except KeyboardInterrupt:
+        print('\n  Stopped. Run the same command again to carry on.')
+    if folder:
+        folder.close()
+    print('Copied %d; %d were already there.' % (copied, present))
+
+
 def minutes_left(emails, delay):
     """Rough time to send this many emails: the pause plus about a second each to send."""
     return max(1, round(emails * (delay + 1) / 60))
@@ -384,10 +501,17 @@ def main():
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument('--send', action='store_true', help='actually send to the guest list')
     mode.add_argument('--test', metavar='ADDRESS', help='send one email per language to ADDRESS only')
+    mode.add_argument('--copy-to-sent', action='store_true',
+                      help='email nobody; save copies of already-sent emails (from the log) in the iCloud Sent folder')
+    ap.add_argument('--since', metavar='TIME', help='with --copy-to-sent: only emails sent at or after this')
+    ap.add_argument('--until', metavar='TIME', help='with --copy-to-sent: only emails sent before this, e.g. "2026-12-23 22:00"')
     ap.add_argument('--delay', type=float, default=5, help='seconds between emails (default 5, stays well inside sending limits)')
     args = ap.parse_args()
 
     templates = load_templates()
+    if args.copy_to_sent:
+        copy_past_emails(args, templates)
+        return
     if args.test:
         recipients = [{'names': ['Test Guest', 'Second Guest'], 'to': [('', args.test)], 'lang': lang} for lang in TEXT]
     else:
@@ -450,11 +574,21 @@ def main():
             smtp.login(login, password)
         except smtplib.SMTPAuthenticationError:
             sys.exit(provider['help'] % {'login': login})
+        sent_folder = None
+        if 'imap' in provider:
+            try:
+                sent_folder = SentFolder(provider['imap'], login, password)
+            except (imaplib.IMAP4.error, OSError) as e:
+                print('\n! Could not open the Sent folder (%s).' % e)
+                if input('Type "yes" to send without saving copies: ').strip().lower() != 'yes':
+                    print('Cancelled; nothing was sent.')
+                    return
         print('\nSigned in to %s. Sending; press Control-C to stop.\n' % provider['name'])
         try:
             for i, guest in enumerate(recipients, start=1):
+                msg = build_message(guest, templates, args.sender, args.reply_to)
                 try:
-                    refused = smtp.send_message(build_message(guest, templates, args.sender, args.reply_to))
+                    refused = smtp.send_message(msg)
                 except smtplib.SMTPRecipientsRefused as e:   # only this row's addresses are bad, so carry on
                     refused = e.recipients
                 except (smtplib.SMTPException, OSError) as e:
@@ -463,11 +597,15 @@ def main():
                 if not args.test:
                     log_sent(guest, refused)
                 report.add(guest, refused)
+                if sent_folder and len(refused) < len(guest['to']):
+                    save_copy(sent_folder, msg)
                 if i < len(recipients):
                     time.sleep(args.delay)
         except KeyboardInterrupt:
             report.stopped = 'you pressed Control-C'
         report.finish(None if args.test else LOG_PATH)
+        if sent_folder:
+            sent_folder.close()
 
 
 if __name__ == '__main__':

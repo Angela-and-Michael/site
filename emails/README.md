@@ -49,6 +49,7 @@ The script says "Gmail didn't accept the sign-in" and sends nothing. Check that 
 
 ## Good to know
 
+- When sending from iCloud, the script saves a copy of each email in the iCloud Sent folder (Gmail does this itself). To add copies of emails sent before this existed: `--provider icloud --from you@icloud.com --copy-to-sent`, with `--since "2026-12-23 21:38"` and `--until "2026-12-23 22:00"` to limit it to a period. It emails nobody.
 - To have replies go to a different address, add `--reply-to other@example.com`. The script shows the From and reply addresses before it sends.
 - If an address would get more than one email (listed twice, in two languages, or already sent under other names), the script shows it and asks before sending: type `all`, `none`, or numbers such as `1,3`.
 - A live report shows each email as it goes out, with progress and time left, then a summary with any refused addresses. Press Control-C to stop safely.
