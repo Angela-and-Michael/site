@@ -106,7 +106,6 @@ LANGS = {'en': 'en', 'english': 'en', 'es': 'es', 'spanish': 'es', 'español': '
 EMAIL_RE = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
 EMAIL_TYPO_RE = re.compile(r'\.(con|cmo|ocm|comm|vom|xom)$', re.I)   # endings that are never real
 NO_ONE = {'x'}                                                      # "X" in a name column means nobody
-NOT_A_NAME = {'wife', 'husband', 'esposa', 'esposo'}                # placeholders still needing a real name
 
 
 def secure_context():
@@ -171,7 +170,7 @@ def column(header):
 def load_guests(path):
     """Returns (guests, problems), one guest entry per row. Excel-saved CSVs (with a byte-order mark) are fine."""
     whatsapp = []   # rows marked INVITE BY WHATSAPP: never emailed, listed once as a reminder
-    guests, problems, seen = [], [], {}   # seen: (address, language) -> row number
+    guests, problems = [], []
     with open(path, encoding='utf-8-sig', newline='') as f:
         reader = csv.DictReader(f, skipinitialspace=True)
         reader.fieldnames = [column(h) for h in reader.fieldnames or []]
@@ -203,11 +202,6 @@ def load_guests(path):
                 problems.append('row %d: language "%s" should be English, Spanish, Italian, French or Farsi (row skipped)'
                                 % (line, language))
                 continue
-            placeholder = next((n for n in (name1, name2) if n.lower() in NOT_A_NAME), None)
-            if placeholder:
-                problems.append('row %d: "%s" needs a real name, or X for nobody (row for %s held back)'
-                                % (line, placeholder, name1))
-                continue
             names = [n for n in (name1, name2) if n]
             to = []   # (name shown next to the address, address)
             for name, email in ((name1, email1), (name2, email2)):
@@ -215,11 +209,7 @@ def load_guests(path):
                     continue
                 if not EMAIL_RE.match(email) or EMAIL_TYPO_RE.search(email):
                     problems.append('row %d: "%s" is not a valid email address; check for a typo (not used)' % (line, email))
-                elif (email.lower(), lang) in seen:
-                    problems.append('row %d: %s is already in row %d in %s (not used again)'
-                                    % (line, email, seen[email.lower(), lang], LANG_NAMES[lang]))
-                else:
-                    seen[email.lower(), lang] = line
+                elif email.lower() not in [e.lower() for _, e in to]:   # the same address twice in one row counts once
                     to.append((name, email))
             if not to:
                 problems.append('row %d: no usable email for %s (row skipped)' % (line, ' & '.join(names) or 'this row'))
@@ -233,18 +223,23 @@ def load_guests(path):
 
 
 def already_sent():
-    """From the log: {address: set of languages it has been sent in}."""
+    """From the log: {address: {(language, names), ...}} for every email sent to it."""
     done = {}
     if os.path.exists(LOG_PATH):
         with open(LOG_PATH, encoding='utf-8', newline='') as f:
             for row in csv.DictReader(f):
-                done.setdefault(row['email'].lower(), set()).add(row['language'].lower())
+                done.setdefault(row['email'].lower(), set()).add((row['language'].lower(), row['names']))
     return done
 
 
-def several_languages(guests, done):
-    """Addresses that would end up with the email in more than one language, counting what was sent before.
-    Returns [(addresses, rows still to send, languages already sent)]; a couple's addresses share one entry."""
+def as_logged(guest):
+    return guest['lang'], join_names(guest['names'], guest['lang'])
+
+
+def repeated_addresses(guests, done):
+    """Addresses that would get more than one email, counting earlier runs: listed twice, in several languages, or
+    already sent under other names. Returns [(addresses, rows to send, what was sent before)]; a couple's addresses
+    share one entry. (An identical email that was already sent has been dropped before this.)"""
     pending = {}
     for g in guests:
         for _, email in g['to']:
@@ -258,13 +253,17 @@ def several_languages(guests, done):
     return list(groups.values())
 
 
-def choose_languages(addresses, rows, before):
-    """Asks which of these rows to send; the addresses are taken off the rows that aren't chosen."""
-    print('\nMORE THAN ONE LANGUAGE: %s' % ', '.join(addresses))
-    if before:
-        print('  Already sent in: %s' % ', '.join(LANG_NAMES.get(l, l) for l in sorted(before)))
+def show_repeat(addresses, rows, before):
+    print('\nSAME ADDRESS MORE THAN ONCE: %s' % ', '.join(addresses))
+    for lang, names in sorted(before):
+        print('  Already sent: %s, %s' % (LANG_NAMES.get(lang, lang), names or '(no name)'))
     for n, g in enumerate(rows, start=1):
-        print('  %d. %-8s %s (row %d)' % (n, LANG_NAMES[g['lang']], join_names(g['names'], g['lang']) or '(no name)', g['row']))
+        print('  %d. To send: %s, %s (row %d)' % (n, LANG_NAMES[g['lang']], as_logged(g)[1] or '(no name)', g['row']))
+
+
+def choose_rows(addresses, rows, before):
+    """Asks which of these rows to send; the addresses are taken off the rows that aren't chosen."""
+    show_repeat(addresses, rows, before)
     while True:
         answer = input('Which should be sent? Type "all", "none", or number(s) such as 1 or 1,3: ').strip().lower()
         picks = re.split(r'[\s,]+', answer)
@@ -401,17 +400,16 @@ def main():
         done = already_sent()
         recipients = []
         for g in guests:
-            to = [(name, email) for name, email in g['to'] if g['lang'] not in done.get(email.lower(), ())]
+            to = [(name, email) for name, email in g['to'] if as_logged(g) not in done.get(email.lower(), ())]
             if to:
                 recipients.append(dict(g, to=to))
         skipped = len(guests) - len(recipients)
-        for addresses, rows, before in several_languages(recipients, done):
+        for addresses, rows, before in repeated_addresses(recipients, done):
             if args.send:
-                choose_languages(addresses, rows, before)
+                choose_rows(addresses, rows, before)
             else:
-                print('MORE THAN ONE LANGUAGE: %s: %s%s. You will be asked which to send.\n' % (
-                    ', '.join(addresses), ', '.join('%s (row %d)' % (LANG_NAMES[g['lang']], g['row']) for g in rows),
-                    '; already sent in ' + ', '.join(LANG_NAMES.get(l, l) for l in sorted(before)) if before else ''))
+                show_repeat(addresses, rows, before)
+                print('  You will be asked about this when you send.\n')
         recipients = [g for g in recipients if g['to']]
         if args.send:
             print()

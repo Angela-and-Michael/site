@@ -13,7 +13,7 @@ Everything here sends one personal email per guest-list row from your Gmail acco
 
 1. **Turn on 2-Step Verification** for the Google account you're sending from (myaccount.google.com/signinoptions/two-step-verification). Google only offers app passwords once this is on.
 2. **Make an app password** at myaccount.google.com/apppasswords. Name it "Save the Date". Google shows 16 letters like `abcd efgh ijkl mnop`; copy them. It is not your Google password, and you can delete it afterwards.
-3. **Fill in `email-list.csv`.** You can edit it in Numbers, Excel or Google Sheets; save or download as CSV (in Excel, choose "CSV UTF-8" so accents and Farsi survive). `Full Name 2` can be blank or `X` for nobody; `Email 2 (Optional)` can be blank. Rows with "Wife", "Husband", "Esposa" or "Esposo" instead of a name are held back until you put in a name or `X`. Rows marked `INVITE BY WHATSAPP` get no email. The greeting always includes both names when there are two ("Dear Sam Lee & Alex Kim,"), and one email goes to both addresses when there are two. Names appear exactly as typed.
+3. **Fill in `email-list.csv`.** You can edit it in Numbers, Excel or Google Sheets; save or download as CSV (in Excel, choose "CSV UTF-8" so accents and Farsi survive). `Full Name 2` can be blank or `X` for nobody; `Email 2 (Optional)` can be blank. "Wife", "Husband", "Esposa" and "Esposo" are used as typed. Rows marked `INVITE BY WHATSAPP` get no email. The greeting always includes both names when there are two ("Dear Sam Lee & Alex Kim,"), and one email goes to both addresses when there are two. Names appear exactly as typed.
 
 ## Send
 
@@ -50,7 +50,7 @@ The script says "Gmail didn't accept the sign-in" and sends nothing. Check that 
 ## Good to know
 
 - To have replies go to a different address, add `--reply-to other@example.com`. The script shows the From and reply addresses before it sends.
-- If an address would get the email in more than one language (including one it was already sent), the script asks before sending: type `all`, `none`, or numbers such as `1,3`. Repeats in the same language are used once, with a warning.
+- If an address would get more than one email (listed twice, in two languages, or already sent under other names), the script shows it and asks before sending: type `all`, `none`, or numbers such as `1,3`.
 - A live report shows each email as it goes out, with progress and time left, then a summary with any refused addresses. Press Control-C to stop safely.
 - It waits 5 seconds between emails. Gmail allows about 500 emails a day from a personal account, far more than a guest list needs. 150 guests takes about 13 minutes.
 - If it stops partway (Wi-Fi drops, for example), run the same `--send` command again; it skips everyone in `sent-log.csv`.
