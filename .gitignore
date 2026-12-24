@@ -1,5 +1,4 @@
 .DS_Store
 
-# Email tooling and guest lists stay out of the website repo (working copy: ~/Desktop/wedding/email)
-email/
+# Guest lists and the sent log hold personal details; keep them out of the repo
 *.csv
